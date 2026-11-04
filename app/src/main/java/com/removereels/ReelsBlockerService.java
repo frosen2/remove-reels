@@ -33,6 +33,9 @@ import java.util.List;
  * swipe on to an endless stream of other reels, so:
  *  3. If you swipe away from the reel you opened, we snap back to it (or close
  *     the viewer if snapping back isn't possible).
+ *
+ * Separately, during the scheduled hours Instagram is sent straight back to the
+ * home screen whenever it comes up.
  */
 public class ReelsBlockerService extends AccessibilityService
         implements SharedPreferences.OnSharedPreferenceChangeListener {
@@ -51,6 +54,9 @@ public class ReelsBlockerService extends AccessibilityService
     /** Scrolls right after the viewer opens are Instagram positioning it, not the user. */
     private static final long VIEWER_SETTLE_MS = 1200;
     private static final long SNAP_BACK_COOLDOWN_MS = 500;
+    private static final long CLOSE_COOLDOWN_MS = 1500;
+    /** How long a schedule check stays valid, so floods of events don't re-check the clock. */
+    private static final long LOCK_CHECK_MS = 1000;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable scanRunnable = this::scan;
@@ -69,6 +75,10 @@ public class ReelsBlockerService extends AccessibilityService
     private int viewerStartIndex = -1;
     private long lastSnapBackAt;
 
+    private long lastCloseAt;
+    private long lockCheckedAt = -LOCK_CHECK_MS;
+    private boolean lockedNow;
+
     @Override
     protected void onServiceConnected() {
         windowManager = getSystemService(WindowManager.class);
@@ -78,13 +88,18 @@ public class ReelsBlockerService extends AccessibilityService
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
+        int type = event.getEventType();
+        CharSequence pkg = event.getPackageName();
+        boolean fromInstagram = INSTAGRAM.contentEquals(pkg == null ? "" : pkg);
+
+        if (fromInstagram && isInstagramLocked()) {
+            closeInstagram();
+            return;
+        }
         if (!Prefs.isBlocking(this)) {
             hideCover();
             return;
         }
-        int type = event.getEventType();
-        CharSequence pkg = event.getPackageName();
-        boolean fromInstagram = INSTAGRAM.contentEquals(pkg == null ? "" : pkg);
         if (fromInstagram && type == AccessibilityEvent.TYPE_VIEW_SCROLLED) {
             onInstagramScrolled(event);
         }
@@ -221,6 +236,31 @@ public class ReelsBlockerService extends AccessibilityService
         showBlockedToast("Only the reel you opened");
     }
 
+    private boolean isInstagramLocked() {
+        long now = SystemClock.uptimeMillis();
+        if (now - lockCheckedAt >= LOCK_CHECK_MS) {
+            lockCheckedAt = now;
+            lockedNow = Prefs.isInstagramLockedNow(this);
+        }
+        return lockedNow;
+    }
+
+    private void closeInstagram() {
+        hideCover();
+        long now = SystemClock.uptimeMillis();
+        if (now - lastCloseAt < CLOSE_COOLDOWN_MS) return;
+        lastCloseAt = now;
+        performGlobalAction(GLOBAL_ACTION_HOME);
+
+        int start = Prefs.scheduleStart(this);
+        int end = Prefs.scheduleEnd(this);
+        String message = start == end
+                ? "Instagram is blocked for today"
+                : "Instagram is blocked until " + MainActivity.formatTime(this, end);
+        lastToastAt = now;
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+    }
+
     private void showBlockedToast(String message) {
         long now = SystemClock.uptimeMillis();
         if (now - lastToastAt > TOAST_COOLDOWN_MS) {
@@ -317,6 +357,7 @@ public class ReelsBlockerService extends AccessibilityService
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences prefs, String key) {
+        lockCheckedAt = -LOCK_CHECK_MS; // Schedule may have changed; re-check on the next event.
         if (Prefs.KEY_BLOCKING.equals(key)) {
             if (Prefs.isBlocking(this)) scheduleScan();
             else hideCover();

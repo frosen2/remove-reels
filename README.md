@@ -17,7 +17,13 @@ The app runs as an Android *Accessibility service*. While blocking is on:
 - If you swipe up from that reel to the next one, it snaps you back to the reel you
   opened (or closes the viewer and returns you to the chat).
 
-Turn blocking off (in the app or with the Quick Settings tile) and Instagram goes
+**Instagram schedule:** you can also block Instagram completely during set hours
+(9 AM to 5 PM on weekdays by default). In the app, turn on **Instagram schedule**,
+tap the two times to change them, and tap the day circles to pick days. During those
+hours, Instagram closes and returns you to the home screen whenever you open it.
+Overnight times like 10 PM to 7 AM work too.
+
+Turn Reels blocking off (in the app or with the Quick Settings tile) and Instagram goes
 back to normal right away. The app has no internet permission and never reads or
 stores your messages.
 
