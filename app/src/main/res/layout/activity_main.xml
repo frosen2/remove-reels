@@ -94,7 +94,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Instagram schedule"
+                        android:text="DMs-only hours"
                         android:textColor="@color/text"
                         android:textSize="20sp"
                         android:textStyle="bold" />
@@ -120,7 +120,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="During these hours Instagram closes as soon as you open it."
+                android:text="During these hours you can still open Instagram, but only to use your DMs. The home feed, stories, Explore, Reels and your profile are blocked."
                 android:textColor="@color/text_dim"
                 android:textSize="14sp" />
 

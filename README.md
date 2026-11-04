@@ -17,11 +17,12 @@ The app runs as an Android *Accessibility service*. While blocking is on:
 - If you swipe up from that reel to the next one, it snaps you back to the reel you
   opened (or closes the viewer and returns you to the chat).
 
-**Instagram schedule:** you can also block Instagram completely during set hours
-(9 AM to 5 PM on weekdays by default). In the app, turn on **Instagram schedule**,
+**DMs-only hours:** you can also limit Instagram to DMs during set hours
+(9 AM to 5 PM on weekdays by default). In the app, turn on **DMs-only hours**,
 tap the two times to change them, and tap the day circles to pick days. During those
-hours, Instagram closes and returns you to the home screen whenever you open it.
-Overnight times like 10 PM to 7 AM work too.
+hours every bottom tab except Messages is hidden, and if you land on the home feed,
+Explore or a story, you're sent back to your DMs. Reels and posts people send you
+still open (one at a time). Overnight times like 10 PM to 7 AM work too.
 
 Turn Reels blocking off (in the app or with the Quick Settings tile) and Instagram goes
 back to normal right away. The app has no internet permission and never reads or

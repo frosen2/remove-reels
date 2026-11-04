@@ -163,7 +163,7 @@ public class MainActivity extends Activity {
         } else if (days == 0) {
             scheduleStatus.setText("On, but no days are picked");
         } else if (Prefs.isInstagramLockedNow(this)) {
-            scheduleStatus.setText("Blocked right now");
+            scheduleStatus.setText("DMs only right now");
         } else {
             scheduleStatus.setText("On: " + describeDays(days));
         }
